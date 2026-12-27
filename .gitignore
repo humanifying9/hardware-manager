@@ -1,2 +1,3 @@
 slowdowns.txt
 __pycache__/
+*.exe
