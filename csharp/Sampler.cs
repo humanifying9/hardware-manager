@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace PCPulse
+namespace HardwareManager
 {
     class AppInfo
     {

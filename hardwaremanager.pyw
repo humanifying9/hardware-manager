@@ -1,4 +1,4 @@
-"""PC Pulse: a small tray app that shows why the laptop is slow. Styled after G-Helper."""
+"""Hardware Manager: a small tray app that shows why the laptop is slow. Styled after G-Helper."""
 import ctypes as C
 import os
 import shutil
@@ -198,7 +198,7 @@ class Window:
         self.root = root = tk.Tk()
         root.withdraw()
         self.k = root.winfo_fpixels("1i") / 96
-        root.title("PC Pulse")
+        root.title("Hardware Manager")
         root.configure(bg=BACK)
         root.resizable(False, False)
         root.protocol("WM_DELETE_WINDOW", self.hide)
@@ -373,7 +373,7 @@ class Window:
 
     def kill_app(self):
         a = self.current()
-        if not messagebox.askyesno("PC Pulse", "Force quit %s?\n\nAnything unsaved in it will be lost." % name_of(a),
+        if not messagebox.askyesno("Hardware Manager", "Force quit %s?\n\nAnything unsaved in it will be lost." % name_of(a),
                                    icon="warning", default="no", parent=self.root):
             return
         failed = sum(not win.kill(pid) for pid in self.live_pids(a))
@@ -391,7 +391,7 @@ class Window:
     def show_history(self):
         blocks = [b for b in self.journal.read().split("\n\n") if b.strip()]
         body = "\n\n".join(reversed(blocks)) or (
-            "Nothing caught yet.\n\nLeave PC Pulse running in the tray. It saves a note when something maxes out, "
+            "Nothing caught yet.\n\nLeave Hardware Manager running in the tray. It saves a note when something maxes out, "
             "or when you press Ctrl+Alt+L.")
         w = tk.Toplevel(self.root, bg=BACK)
         w.title("Past slowdowns")
@@ -410,7 +410,7 @@ class Window:
     def starts_with_windows(self):
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-                winreg.QueryValueEx(k, "PCPulse")
+                winreg.QueryValueEx(k, "HardwareManager")
             return True
         except OSError:
             return False
@@ -418,9 +418,9 @@ class Window:
     def set_startup(self):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
             if self.auto.get():
-                winreg.SetValueEx(k, "PCPulse", 0, winreg.REG_SZ, self.startup_command())
+                winreg.SetValueEx(k, "HardwareManager", 0, winreg.REG_SZ, self.startup_command())
             elif self.starts_with_windows():
-                winreg.DeleteValue(k, "PCPulse")
+                winreg.DeleteValue(k, "HardwareManager")
 
     def show(self):
         x = self.root.winfo_screenwidth() - self.W - self.s(16)
@@ -446,7 +446,7 @@ class Window:
         level, code, title, _ = verdict
         if not first:
             self.journal.watch(s, level, code, title)
-        self.tray.update(level, "PC Pulse: %s\nCPU %.0f%%  Memory %.0f%%" % (title, s.cpu, s.mem))
+        self.tray.update(level, "Hardware Manager: %s\nCPU %.0f%%  Memory %.0f%%" % (title, s.cpu, s.mem))
         if self.visible:
             self.fill_rows()
             self.draw(s, verdict)

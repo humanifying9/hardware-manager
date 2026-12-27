@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
-namespace PCPulse
+namespace HardwareManager
 {
     enum Level { Good, Warn, Bad }
 

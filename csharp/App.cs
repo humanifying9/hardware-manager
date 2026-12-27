@@ -12,7 +12,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
-namespace PCPulse
+namespace HardwareManager
 {
     static class Theme
     {
@@ -190,7 +190,7 @@ namespace PCPulse
         {
             startHidden = hidden;
             using (var g = CreateGraphics()) Theme.Scale = g.DpiX / 96f;
-            Text = "PC Pulse";
+            Text = "Hardware Manager";
             Font = Theme.Normal; BackColor = Theme.Back; ForeColor = Theme.Text;
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
@@ -244,7 +244,7 @@ namespace PCPulse
             menu.Items.Add("It's lagging now - save it", null, delegate { Mark(); });
             menu.Items.Add("Quit", null, delegate { quitting = true; Close(); });
             tray.ContextMenuStrip = menu;
-            tray.Icon = icons[0]; tray.Text = "PC Pulse"; tray.Visible = true;
+            tray.Icon = icons[0]; tray.Text = "Hardware Manager"; tray.Visible = true;
             tray.MouseClick += delegate(object o, MouseEventArgs e)
             {
                 if (e.Button != MouseButtons.Left) return;
@@ -338,7 +338,7 @@ namespace PCPulse
             if (!first) journal.Watch(s, v);
 
             tray.Icon = icons[(int)v.Level];
-            string tip = string.Format("PC Pulse: {0}\nCPU {1:0}%  Memory {2:0}%", v.Title, s.Cpu, s.MemPercent);
+            string tip = string.Format("Hardware Manager: {0}\nCPU {1:0}%  Memory {2:0}%", v.Title, s.Cpu, s.MemPercent);
             tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
             if (!Visible) return;
 
@@ -362,7 +362,7 @@ namespace PCPulse
                 var now = sampler.Take(false);
                 var v = Doctor.Check(now);
                 journal.Save(now, "You marked a lag (" + (v.Level == Level.Good ? "nothing obviously maxed out" : v.Title) + ")");
-                tray.ShowBalloonTip(3000, "PC Pulse", "Saved. See Past slowdowns.", ToolTipIcon.Info);
+                tray.ShowBalloonTip(3000, "Hardware Manager", "Saved. See Past slowdowns.", ToolTipIcon.Info);
             };
             wait.Start();
         }
@@ -433,7 +433,7 @@ namespace PCPulse
             var a = list.SelectedApp;
             if (a == null) return;
             var answer = MessageBox.Show(this, "Force quit " + Names.Of(a) + "?\n\nAnything unsaved in it will be lost.",
-                "PC Pulse", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                "Hardware Manager", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes) return;
             int failed = 0;
             foreach (var p in Processes(a)) { try { p.Kill(); } catch { failed++; } }
@@ -468,7 +468,7 @@ namespace PCPulse
                 }
             }
             catch (IOException ex) { text = ex.Message; }
-            if (text == "") text = "Nothing caught yet.\r\n\r\nLeave PC Pulse running in the tray. It saves a note when something maxes out, or when you press Ctrl+Alt+L.";
+            if (text == "") text = "Nothing caught yet.\r\n\r\nLeave Hardware Manager running in the tray. It saves a note when something maxes out, or when you press Ctrl+Alt+L.";
 
             var f = new Form { Text = "Past slowdowns", ClientSize = new Size(Theme.S(560), Theme.S(420)), StartPosition = FormStartPosition.CenterScreen, BackColor = Theme.Back, Icon = Icon };
             var box = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None,
@@ -482,15 +482,15 @@ namespace PCPulse
 
         static bool StartsWithWindows()
         {
-            using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("PCPulse") != null;
+            using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("HardwareManager") != null;
         }
 
         static void SetStartWithWindows(bool on)
         {
             using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
             {
-                if (on) k.SetValue("PCPulse", "\"" + Application.ExecutablePath + "\" --tray");
-                else k.DeleteValue("PCPulse", false);
+                if (on) k.SetValue("HardwareManager", "\"" + Application.ExecutablePath + "\" --tray");
+                else k.DeleteValue("HardwareManager", false);
             }
         }
 
@@ -533,7 +533,7 @@ namespace PCPulse
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string s);
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
-        public static readonly int ShowMessage = RegisterWindowMessage("PCPulse.Show");
+        public static readonly int ShowMessage = RegisterWindowMessage("HardwareManager.Show");
 
         [STAThread]
         static void Main(string[] args)
@@ -545,7 +545,7 @@ namespace PCPulse
             if (args.Length == 2 && args[0] == "--snapshot") { new MainForm(false).Snapshot(args[1]); return; }
 
             bool first;
-            using (var one = new Mutex(true, "PCPulse.SingleInstance", out first))
+            using (var one = new Mutex(true, "HardwareManager.SingleInstance", out first))
             {
                 if (!first) { PostMessage(new IntPtr(0xffff), ShowMessage, IntPtr.Zero, IntPtr.Zero); return; }
                 var form = new MainForm(args.Contains("--tray"));

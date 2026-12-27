@@ -266,7 +266,7 @@ _sig(u32.SetForegroundWindow, W.BOOL, W.HWND)
 _sig(u32.FindWindowW, W.HWND, W.LPCWSTR, W.LPCWSTR)
 _sig(k32.GetModuleHandleW, W.HMODULE, W.LPCWSTR)
 
-TRAY_CLASS = "PCPulseTray"
+TRAY_CLASS = "HardwareManagerTray"
 
 
 class Tray(threading.Thread):
@@ -288,9 +288,9 @@ class Tray(threading.Thread):
         self.proc = WNDPROC(self._message)
         wc = WNDCLASS(proc=self.proc, instance=k32.GetModuleHandleW(None), name=TRAY_CLASS)
         u32.RegisterClassW(C.byref(wc))
-        self.hwnd = u32.CreateWindowExW(0, TRAY_CLASS, "PC Pulse", 0, 0, 0, 0, 0, None, None, wc.instance, None)
+        self.hwnd = u32.CreateWindowExW(0, TRAY_CLASS, "Hardware Manager", 0, 0, 0, 0, 0, None, None, wc.instance, None)
         self.data = NOTIFY(size=C.sizeof(NOTIFY), hwnd=self.hwnd, id=1, flags=7, message=0x8001,
-                           icon=u32.LoadIconW(None, 32512), tip="PC Pulse")
+                           icon=u32.LoadIconW(None, 32512), tip="Hardware Manager")
         shell32.Shell_NotifyIconW(0, C.byref(self.data))
         u32.RegisterHotKey(W.HWND(self.hwnd), 1, 0x1 | 0x2 | 0x4000, ord("L"))  # Ctrl+Alt+L
         self.ready.set()
@@ -329,7 +329,7 @@ class Tray(threading.Thread):
         shell32.Shell_NotifyIconW(1, C.byref(self.data))
 
     def notify(self, text):
-        self.data.flags, self.data.info, self.data.infoTitle = 0x10, text, "PC Pulse"
+        self.data.flags, self.data.info, self.data.infoTitle = 0x10, text, "Hardware Manager"
         shell32.Shell_NotifyIconW(1, C.byref(self.data))
 
     def remove(self):

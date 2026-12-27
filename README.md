@@ -1,8 +1,8 @@
-# PC Pulse
+# Hardware Manager
 
 A tiny Windows tray app that shows why your PC is slow.
 
-<img src="preview.png" width="320" alt="PC Pulse window">
+<img src="preview.png" width="320" alt="Hardware Manager window">
 
 ## Install
 
@@ -16,7 +16,7 @@ Press **Ctrl+Alt+L** when things lag to save what was happening.
 
 ## C# version
 
-No Python needed. Run `csharp\build.ps1`, then `csharp\PCPulse.exe`. Windows Smart App Control may block it.
+No Python needed. Run `csharp\build.ps1`, then `csharp\HardwareManager.exe`. Windows Smart App Control may block it.
 
 ## License
 
